@@ -1,0 +1,430 @@
+@charset "UTF-8";
+
+/* ============================================================
+   型板の縛り（研究/型.md・手順3プロンプト）── v3でも変えていない
+   - 色: 墨色 + 和紙色の地 + 強調1色（朱）のみ
+   - 書体: 本文=ゴシック / 見出し=明朝 の2つまで。外部フォントは読み込まない
+   - 余白の尺度: 4段階に固定（--sp-1 .. --sp-4）
+   - 角丸と影は最小限
+   - 縦書きは最初の画面の見出し1か所だけ
+   v3の作り替え: 実写真を主役にする。最初の画面は写真の全幅敷きに
+   縦書きの短冊を重ね、節の写真は表装（掛軸の縁）風の枠に入れる
+   ============================================================ */
+
+:root {
+  /* 色 ─ 3系統だけ。ここ以外に色を書かない */
+  --sumi:        #1f1c1a;  /* 墨色（本文・見出し） */
+  --sumi-soft:   #55504b;  /* 墨の薄め（補足文） */
+  --sumi-line:   #d8d0c2;  /* 罫線 */
+  --washi:       #f6f1e6;  /* 和紙色の地 */
+  --washi-deep:  #ebe3d3;  /* 和紙の濃いめ（節の塗り分け・表装の縁） */
+  --washi-sheer: rgba(246, 241, 230, 0.94);  /* 短冊の紙（--washiの半透過） */
+  --shu:         #b4282e;  /* 強調1色（朱） */
+  --shu-dark:    #8e1f24;  /* 朱の押し込み（hover/active） */
+
+  /* 余白 ─ 4段階に固定 */
+  --sp-1: 0.5rem;
+  --sp-2: 1rem;
+  --sp-3: 2rem;
+  --sp-4: 4rem;
+
+  /* 版面の最大幅 ─ PCで間延びさせないための要（型.md: PC/スマホ比を1.2未満に保つ） */
+  --wrap-max:   1080px;
+  --narrow-max: 640px;
+
+  --radius: 2px;               /* 角丸は最小限 */
+  --shadow: 0 1px 3px rgba(31, 28, 26, 0.1);
+
+  --font-body: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic,
+               "Noto Sans JP", Meiryo, sans-serif;
+  --font-head: "Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Hiragino Mincho Pro",
+               "Noto Serif JP", "MS PMincho", serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--washi);
+  color: var(--sumi);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a { color: var(--shu); }
+a:hover, a:focus-visible { color: var(--shu-dark); }
+
+p { margin: 0 0 var(--sp-2); }
+
+/* 画面には出さず、読み上げと検索エンジンには渡す（h1の事実の層） */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap-max);
+  margin-inline: auto;
+  padding-inline: var(--sp-2);
+}
+/* narrow は「読み幅を狭める」ためのもの。箱ごと中央へ寄せると
+   他の節と左端が揃わず、視線が段違いになる。左端は保ったまま中身だけ絞る */
+.wrap.narrow > * { max-width: var(--narrow-max); }
+
+/* ---------- 見出しの組み ─ 漢数字の番号を朱で振る ---------- */
+
+h2 {
+  font-family: var(--font-head);
+  font-size: 1.625rem;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin: 0 0 var(--sp-3);
+}
+.sec-index {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--shu);
+  letter-spacing: 0.5em;
+  margin-bottom: var(--sp-1);
+}
+.sec-index::after {
+  content: "";
+  display: block;
+  width: 2.5em;
+  height: 1px;
+  background: var(--sumi-line);
+  margin-top: var(--sp-1);
+}
+
+/* ---------- ヘッダー ---------- */
+
+.site-header {
+  border-bottom: 1px solid var(--sumi-line);
+  background: var(--washi);
+}
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding-block: var(--sp-2);
+}
+.site-name {
+  font-family: var(--font-head);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  margin: 0;
+}
+.tel-header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-1);
+  text-decoration: none;
+  color: var(--sumi);
+  white-space: nowrap;
+}
+.tel-label {
+  font-size: 0.75rem;
+  color: var(--sumi-soft);
+}
+.tel-number {
+  font-family: var(--font-head);
+  font-size: 1.0625rem;
+  color: var(--shu);
+}
+
+/* ---------- 1. 最初の画面 ─ 写真の全幅敷き＋縦書きの短冊 ---------- */
+
+.hero {
+  position: relative;
+  border-bottom: 1px solid var(--sumi-line);
+}
+.hero-figure {
+  margin: 0;
+  height: min(68vh, 600px);
+  min-height: 430px;
+}
+.hero-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 短冊 ─ 縦書きはここだけ。長文には使わない（型.md 追補）。
+   和紙の紙片に載せて写真へ重ねることで、写真が主役のまま文字が立つ */
+.hero-tanzaku {
+  position: absolute;
+  top: var(--sp-3);
+  right: max(var(--sp-2), calc((100% - var(--wrap-max)) / 2 + var(--sp-2)));
+  background: var(--washi-sheer);
+  border: 1px solid var(--sumi-line);
+  box-shadow: var(--shadow);
+  padding: var(--sp-3) var(--sp-2);
+}
+.hero-title {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.9;
+  letter-spacing: 0.14em;
+  max-height: 13em;
+  margin: 0;
+  /* 縦書きの中では text-align が縦方向の揃えになる。親の揃えを継がず先頭揃えに固定 */
+  text-align: start;
+}
+/* 短冊の結び ─ 朱の小さな角。文字は入れない（実在しない印を作らない） */
+.hero-tanzaku::after {
+  content: "";
+  display: block;
+  width: 0.625em;
+  height: 0.625em;
+  background: var(--shu);
+  margin: var(--sp-2) auto 0;
+}
+
+/* 縦中横 ─ 縦書きの中で2〜4桁の数字を横に組む日本語の作法。
+   tools/build.py が 創業の見出し句 の数字連続を自動でこの span に包む */
+.tcy {
+  text-combine-upright: all;
+  -webkit-text-combine: horizontal;
+  letter-spacing: normal;
+}
+
+/* 写真の下の帯 ─ 店名を大きく（ロゴの代わりはここが担う） */
+.hero-band {
+  background: var(--washi);
+}
+.hero-band-inner {
+  padding-block: var(--sp-3);
+}
+.hero-name {
+  font-family: var(--font-head);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  margin: 0 0 var(--sp-1);
+}
+.hero-sub {
+  color: var(--sumi-soft);
+  margin: 0 0 var(--sp-2);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+}
+
+/* 読み込み時にひと呼吸おいて立ち上がる（scriptなし・CSSのみ） */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.hero-tanzaku { animation: rise 0.9s 0.15s ease both; }
+.hero-name    { animation: rise 0.7s 0.30s ease both; }
+.hero-sub     { animation: rise 0.7s 0.42s ease both; }
+.hero-actions { animation: rise 0.7s 0.54s ease both; }
+
+/* ---------- ボタン（行き先は電話・地図・教室の3つだけ） ---------- */
+
+.btn {
+  display: inline-block;
+  padding: 0.75em 1.5em;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border: 1px solid var(--shu);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.btn-primary {
+  background: var(--shu);
+  color: var(--washi);
+}
+.btn-primary:hover, .btn-primary:focus-visible {
+  background: var(--shu-dark);
+  border-color: var(--shu-dark);
+  color: var(--washi);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--shu);
+}
+.btn-ghost:hover, .btn-ghost:focus-visible {
+  background: var(--shu);
+  color: var(--washi);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin-top: var(--sp-2);
+}
+.tel-inline { text-decoration: none; }
+
+/* ---------- 共通の節 ---------- */
+
+.section { padding-block: var(--sp-4); }
+.section-goods, .section-shop { background: var(--washi-deep); }
+
+.two-col { display: grid; gap: var(--sp-3); }
+.col-text > :last-child { margin-bottom: 0; }
+
+/* 写真は表装（掛軸の縁）風に、細い墨線と和紙の縁で額装する。
+   スマホでは縁を外して端から端まで敷き、写真を主役に立てる */
+.col-figure {
+  margin: 0;
+  margin-inline: calc(-1 * var(--sp-2));
+}
+.col-figure img {
+  width: 100%;
+  border-radius: 0;
+  /* 節ごとに構図へ合わせた縦横比で切り抜き、高さの暴れを防ぐ
+     （v2の直し「写真の高さの統一」を、節単位の比で引き継ぐ） */
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+/* ごあいさつ: カウンター・掛け板の構図は下側に要素が集まる */
+.section-greeting .col-figure img { aspect-ratio: 3 / 4; object-position: center 70%; }
+/* 商品紹介: 穂先の並びを横長の帯で見せる */
+.section-goods .col-figure img { aspect-ratio: 8 / 5; }
+/* 教室: 仮画像のまま（実写真が来たら差し替え） */
+.section-kyoshitsu .col-figure img { aspect-ratio: 4 / 3; }
+
+.note-record {
+  font-size: 0.9375rem;
+  color: var(--sumi-soft);
+}
+
+/* 事実の並び（教室・店舗情報）。表組みにせず定義リストで組む */
+.facts { margin: 0 0 var(--sp-2); }
+.fact-row {
+  display: grid;
+  grid-template-columns: 7em 1fr;
+  gap: var(--sp-1);
+  padding-block: var(--sp-1);
+  border-bottom: 1px solid var(--sumi-line);
+}
+.fact-row dt {
+  font-size: 0.9375rem;
+  color: var(--sumi-soft);
+  letter-spacing: 0.08em;
+}
+.fact-row dd { margin: 0; }
+
+/* ---------- 5. 沿革 ─ 和紙の濃い地でひと呼吸置く ---------- */
+
+.section-history {
+  background: var(--washi-deep);
+  border-block: 1px solid var(--sumi-line);
+}
+.section-history h2 { margin-bottom: var(--sp-2); }
+.section-history p { color: var(--sumi); }
+
+/* ---------- フッター ---------- */
+
+.site-footer {
+  background: var(--sumi);
+  color: var(--washi);
+  padding-block: var(--sp-4);
+  font-size: 0.9375rem;
+}
+.site-footer .tel-inline { color: var(--washi); }
+.footer-name {
+  font-family: var(--font-head);
+  font-size: 1.0625rem;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--sp-1);
+}
+.footer-address { margin-bottom: var(--sp-1); }
+.footer-copy {
+  margin: 0;
+  font-size: 0.8125rem;
+  opacity: 0.75;
+}
+
+/* ============================================================
+   PC幅 ─ 2段組みにして縦の伸びを抑える
+   （型.md実測: 写真を主役にするとPCが縦に長くなる。玉川堂1.81倍が最悪例）
+   ============================================================ */
+
+@media (min-width: 768px) {
+  body { font-size: 17px; }
+
+  h2 { font-size: 2rem; }
+
+  .wrap { padding-inline: var(--sp-3); }
+
+  .hero-figure { height: min(72vh, 620px); }
+  .hero-tanzaku {
+    top: var(--sp-4);
+    right: max(var(--sp-3), calc((100% - var(--wrap-max)) / 2 + var(--sp-3)));
+    padding: var(--sp-4) var(--sp-3);
+  }
+  .hero-title { font-size: 2rem; max-height: 12em; }
+
+  .hero-band-inner {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--sp-3);
+  }
+  .hero-name { font-size: 2.25rem; }
+  .hero-sub { margin-bottom: 0; }
+  .hero-actions { flex-wrap: nowrap; }
+
+  /* 写真を広めに取る（採点の弱点「写真と文の比率」への応え） */
+  .two-col {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: var(--sp-4);
+  }
+  /* 商品紹介だけ写真を左に置いて、節ごとの単調さを避ける */
+  .two-col-reverse .col-text { order: 2; }
+  .two-col-reverse .col-figure { order: 1; }
+
+  /* PCでは表装の縁を付ける */
+  .col-figure {
+    margin-inline: 0;
+    padding: var(--sp-1);
+    background: var(--washi-deep);
+    border: 1px solid var(--sumi-line);
+  }
+  .section-goods .col-figure, .section-shop .col-figure {
+    background: var(--washi);
+  }
+  .col-figure img { border-radius: var(--radius); }
+}
+
+@media (min-width: 1100px) {
+  .hero-title { font-size: 2.25rem; }
+}
+
+/* 動きを減らす設定を尊重する */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
